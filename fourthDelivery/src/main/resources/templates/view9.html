@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/styles.css}"><title>Message tags</title>
+</head>
+<body>
+<header th:replace="~{fragments :: menu}"></header>
+<main>
+    <h1>Tags for this message</h1>
+    <p class="subtitle"><strong th:text="${message.subject}"></strong> (id <span th:text="${message.messageId}"></span>)</p>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>Relation id</th><th>Tag id</th><th>Tag name</th><th>Assignment type</th><th>Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${assignments}">
+                <td th:text="${a.messageTagId}"></td><td th:text="${a.tagId}"></td><td th:text="${a.tagName}"></td>
+                <td><span class="badge" th:text="${a.assignmentType}"></span></td>
+                <td th:text="${a.assignmentDate != null ? #temporals.format(a.assignmentDate, 'dd/MM/yyyy') : ''}"></td>
+                <td><span class="badge amber" th:text="${a.status}"></span></td>
+                <td><a th:href="@{/assignment/search(messageId=${message.messageId}, tagId=${a.tagId})}">Edit / Remove</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(assignments)}"><td colspan="7" class="empty">This message has no tags assigned.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <nav class="pagination">
+        <a th:if="${currentPage > 1}" th:href="@{/assignment/tags(page=${currentPage - 1}, pageSize=${pageSize}, messageId=${message.messageId})}">&laquo; Previous</a>
+        <a th:each="i : ${#numbers.sequence(1, totalPages)}" th:href="@{/assignment/tags(page=${i}, pageSize=${pageSize}, messageId=${message.messageId})}" th:text="${i}" th:classappend="${i == currentPage} ? 'active'"></a>
+        <a th:if="${currentPage < totalPages}" th:href="@{/assignment/tags(page=${currentPage + 1}, pageSize=${pageSize}, messageId=${message.messageId})}">Next &raquo;</a>
+    </nav>
+    <a class="button light" th:href="@{/assignment/panel(messageId=${message.messageId})}">Back to assignments</a>
+</main>
+</body>
+</html>

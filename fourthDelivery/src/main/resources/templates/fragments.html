@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<header class="topbar" th:fragment="menu">
+    <span class="brand">Message Manager</span>
+    <nav>
+        <a th:href="@{/request1}">Messages</a>
+        <a th:href="@{/messages}">Message list</a>
+        <a th:href="@{/tag/request}">Tags</a>
+    </nav>
+</header>
+
+<div th:fragment="result">
+    <div th:if="${result != null and !#strings.isEmpty(result)}"
+         th:class="${isError} ? 'message error' : 'message ok'"
+         th:text="${result}"></div>
+</div>
+
+<section class="card highlighted" th:fragment="messageSummary">
+    <h2>Selected message</h2>
+    <div class="summary">
+        <div><span>Id</span><strong th:text="${message.messageId}"></strong></div>
+        <div><span>Subject</span><strong th:text="${message.subject}"></strong></div>
+        <div><span>Type</span><strong th:text="${message.messageType}"></strong></div>
+        <div><span>Status</span><strong th:text="${message.status}"></strong></div>
+        <div><span>Sent date</span><strong th:text="${message.sentDate != null ? #temporals.format(message.sentDate, 'dd/MM/yyyy') : ''}"></strong></div>
+    </div>
+</section>
+</body>
+</html>

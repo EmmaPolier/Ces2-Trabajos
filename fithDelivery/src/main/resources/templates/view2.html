@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/styles.css}"><title>Message list</title>
+</head>
+<body>
+<header th:replace="~{fragments :: menu}"></header>
+<main>
+    <h1>Message list</h1>
+    <p class="subtitle">Total messages: <strong th:text="${totalMessages}"></strong></p>
+    <div class="table-scroll">
+        <table>
+            <thead><tr><th>Id</th><th>Subject</th><th>Type</th><th>Status</th><th>Sent date</th><th>Related</th></tr></thead>
+            <tbody>
+            <tr th:each="m : ${messages}">
+                <td th:text="${m.messageId}"></td><td th:text="${m.subject}"></td>
+                <td><span class="badge" th:text="${m.messageType}"></span></td>
+                <td><span class="badge green" th:text="${m.status}"></span></td>
+                <td th:text="${m.sentDate != null ? #temporals.format(m.sentDate, 'dd/MM/yyyy') : ''}"></td>
+                <td>
+                    <a th:href="@{/detail/enter(id=${m.messageId})}">Detail</a>
+                    <a th:href="@{/attachment/enter(id=${m.messageId})}">Attachments</a>
+                    <a th:href="@{/assignment/panel(messageId=${m.messageId})}">Tags</a>
+                </td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(messages)}"><td colspan="6" class="empty">No messages registered.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <nav class="pagination">
+        <a th:if="${currentPage > 1}" th:href="@{/messages(page=${currentPage - 1}, pageSize=${pageSize})}">&laquo; Previous</a>
+        <a th:each="i : ${#numbers.sequence(1, totalPages)}" th:href="@{/messages(page=${i}, pageSize=${pageSize})}" th:text="${i}" th:classappend="${i == currentPage} ? 'active'"></a>
+        <a th:if="${currentPage < totalPages}" th:href="@{/messages(page=${currentPage + 1}, pageSize=${pageSize})}">Next &raquo;</a>
+    </nav>
+    <a class="button light" th:href="@{/request1}">Back to message panel</a>
+</main>
+</body>
+</html>

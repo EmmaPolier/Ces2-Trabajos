@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/styles.css}"><title>Tag assignments</title>
+</head>
+<body>
+<header th:replace="~{fragments :: menu}"></header>
+<main>
+    <h1>Message tags <span class="badge">many to many</span></h1>
+    <p class="subtitle">Assign tags to a message, edit an assignment, or remove it.</p>
+    <div th:replace="~{fragments :: result}"></div>
+    <section th:replace="~{fragments :: messageSummary}"></section>
+    <section class="card">
+        <h2 th:text="${entering} ? 'Assign a tag' : 'Edit or remove assignment'"></h2>
+        <form th:action="@{/assignment/process}" method="post" th:object="${assignment}">
+            <input type="hidden" th:field="*{messageTagId}">
+            <input type="hidden" th:field="*{messageId}">
+            <div class="grid">
+                <div class="field" th:if="${entering}">
+                    <label>Tag</label>
+                    <select th:field="*{tagId}">
+                        <option value="">Select tag</option>
+                        <option th:each="tag : ${tags}" th:value="${tag.tagId}" th:text="${tag.tagId} + ' - ' + ${tag.tagName}"></option>
+                    </select>
+                    <span class="error" th:if="${#fields.hasErrors('tagId')}" th:errors="*{tagId}"></span>
+                </div>
+                <div class="field" th:unless="${entering}">
+                    <label>Tag</label><input type="hidden" th:field="*{tagId}">
+                    <strong th:text="${assignment.tagId} + ' - ' + ${assignment.tagName}"></strong>
+                </div>
+                <div class="field"><label>Assignment type</label><select th:field="*{assignmentType}">
+                    <option value="">Select type</option>
+                    <option th:each="t : ${assignmentTypeOptions}" th:value="${t}" th:text="${t}"></option>
+                </select><span class="error" th:if="${#fields.hasErrors('assignmentType')}" th:errors="*{assignmentType}"></span></div>
+                <div class="field"><label>Assignment date</label><input type="date" th:field="*{assignmentDate}">
+                    <span class="error" th:if="${#fields.hasErrors('assignmentDate')}" th:errors="*{assignmentDate}"></span></div>
+                <div class="field"><label>Status</label><select th:field="*{status}">
+                    <option value="">Select status</option>
+                    <option th:each="s : ${assignmentStatusOptions}" th:value="${s}" th:text="${s}"></option>
+                </select><span class="error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></span></div>
+            </div>
+            <div class="actions">
+                <button type="submit" name="action" value="enter" th:if="${entering}">Assign tag</button>
+                <button type="submit" name="action" value="edit" class="secondary" th:unless="${entering}">Edit assignment</button>
+                <button type="submit" name="action" value="delete" class="danger" th:unless="${entering}">Remove tag</button>
+                <a class="button light" th:href="@{/assignment/panel(messageId=${message.messageId})}" th:unless="${entering}">Assign another tag</a>
+            </div>
+        </form>
+    </section>
+    <div class="grid">
+        <section class="card"><h2>Search tag</h2>
+            <form th:action="@{/assignment/search}" method="get" class="search-row">
+                <input type="hidden" name="messageId" th:value="${message.messageId}">
+                <div class="field"><label>Tag id</label><input type="number" name="tagId" min="1" required></div>
+                <button type="submit">Search</button>
+            </form>
+        </section>
+        <section class="card"><h2>All tags</h2><p>This message has <strong th:text="${totalTags}"></strong> tag(s).</p>
+            <a class="button secondary" th:href="@{/assignment/tags(messageId=${message.messageId})}">View tags</a>
+        </section>
+    </div>
+    <a class="button light" th:href="@{/request1}">Back to message panel</a>
+</main>
+</body>
+</html>

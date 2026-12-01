@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/styles.css}"><title>Message detail</title>
+</head>
+<body>
+<header th:replace="~{fragments :: menu}"></header>
+<main>
+    <h1>Message detail <span class="badge">1 to 1</span></h1>
+    <p class="subtitle">Each message can have one detail.</p>
+    <div th:replace="~{fragments :: result}"></div>
+    <section th:replace="~{fragments :: messageSummary}"></section>
+    <section class="card">
+        <h2>Detail form</h2>
+        <form th:action="@{/detail/process}" method="post" th:object="${detail}">
+            <input type="hidden" th:field="*{messageDetailId}">
+            <input type="hidden" th:field="*{messageId}">
+            <div class="grid">
+                <div class="field"><label>Priority</label><select th:field="*{priorityType}">
+                    <option value="">Select priority</option>
+                    <option th:each="p : ${priorityOptions}" th:value="${p}" th:text="${p}"></option>
+                </select><span class="error" th:if="${#fields.hasErrors('priorityType')}" th:errors="*{priorityType}"></span></div>
+                <div class="field"><label>Read date</label><input type="date" th:field="*{readDate}">
+                    <span class="error" th:if="${#fields.hasErrors('readDate')}" th:errors="*{readDate}"></span></div>
+            </div>
+            <div class="field"><label>Content hash</label><input type="text" th:field="*{contentHash}">
+                <span class="error" th:if="${#fields.hasErrors('contentHash')}" th:errors="*{contentHash}"></span></div>
+            <div class="field"><label><input type="checkbox" th:field="*{isEncrypted}"> Content is encrypted</label></div>
+            <div class="actions">
+                <button type="submit" name="action" value="enter" th:if="${!exists}">Create</button>
+                <button type="submit" name="action" value="edit" class="secondary" th:if="${exists}">Edit</button>
+                <button type="submit" name="action" value="delete" class="danger" th:if="${exists}">Delete</button>
+            </div>
+        </form>
+    </section>
+    <a class="button light" th:href="@{/request1}">Back to message panel</a>
+</main>
+</body>
+</html>
