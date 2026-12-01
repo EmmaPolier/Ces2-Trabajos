@@ -27,7 +27,18 @@ public class MessageTagService implements DAO<MessageTag> {
     }
 
     public Optional<MessageTag> buscarPorMensajeIdYTagId(Integer messageId, Integer tagId) {
-        return repository.findByMessageIdAndTagId(messageId, tagId);
+        Optional<MessageTag> assignment = repository.findByMessageIdAndTagId(messageId, tagId);
+        assignment.ifPresent(this::populateDisplayFields);
+        return assignment;
+    }
+
+    private void populateDisplayFields(MessageTag assignment) {
+        if (assignment.getMessage() != null) {
+            assignment.setMessageSubject(assignment.getMessage().getSubject());
+        }
+        if (assignment.getTag() != null) {
+            assignment.setTagName(assignment.getTag().getTagName());
+        }
     }
 
     public String actualizar(MessageTag assignment, Integer id) {

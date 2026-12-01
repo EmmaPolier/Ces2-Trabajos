@@ -28,7 +28,6 @@ import java.time.LocalDate;
 public class Attachment implements Serializable {
 
     @NotNull(message = "Id is required")
-    @Min(value = 0, message = "Value must be positive")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_adjunto")

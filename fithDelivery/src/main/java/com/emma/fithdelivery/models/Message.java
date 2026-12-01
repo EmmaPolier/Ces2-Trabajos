@@ -35,7 +35,6 @@ public class Message implements Serializable {
     private List<Attachment> attachments = new ArrayList<>();
 
     @NotNull(message = "Id is required")
-    @Min(value = 0, message = "Value must be positive")
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_mensaje")

@@ -85,9 +85,15 @@ public class Controller5 {
                           BindingResult bindingResult,
                           Model model,
                           RedirectAttributes redirect) {
+        if (assignment.getMessageId() == null) {
+            redirect.addFlashAttribute("result", "Message not found");
+            redirect.addFlashAttribute("isError", true);
+            return "redirect:/request1";
+        }
         Optional<Message> message = messageService.buscar(assignment.getMessageId());
         if (message.isEmpty()) {
             redirect.addFlashAttribute("result", "Message not found");
+            redirect.addFlashAttribute("isError", true);
             return "redirect:/request1";
         }
         if (bindingResult.hasErrors()) {
@@ -102,7 +108,10 @@ public class Controller5 {
                 return panel(model, message.get(), assignment, true, "Tag is already assigned", true);
             }
             int id = messageTagService.crear(assignment);
-            return panel(model, message.get(), new MessageTag(), true,
+            MessageTag newAssignment = new MessageTag();
+            newAssignment.setMessageId(message.get().getMessageId());
+            newAssignment.setAssignmentDate(LocalDate.now());
+            return panel(model, message.get(), newAssignment, true,
                     "Tag assigned with relationship id: " + id, false);
         }
         Optional<MessageTag> current = messageTagService.buscar(assignment.getMessageTagId());
